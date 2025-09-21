@@ -1,0 +1,6 @@
+DATABASE_URL=sqlite:///./miniword.db   # or your PostgreSQL URL
+HF_API_TOKEN=<your_huggingface_token> # Hugging Face token for private models
+SECRET_KEY=<jwt_secret_key>           # For authentication
+ALGORITHM=HS256
+ACCESS_TOKEN_EXPIRE_MINUTES=30
+
