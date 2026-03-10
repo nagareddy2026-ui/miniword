@@ -6,17 +6,17 @@ from datetime import datetime
 import shutil
 import os
 from app.utils import extract_file_content, rebuild_html, validate_file_extension
-from google.cloud import translate_v2 as translate
+# from google.cloud import translate_v2 as translate
 import traceback
-import torch
-from transformers import AutoModelForSeq2SeqLM, AutoTokenizer
-from IndicTransToolkit.processor import IndicProcessor
+# import torch
+# from transformers import AutoModelForSeq2SeqLM, AutoTokenizer
+# from IndicTransToolkit.processor import IndicProcessor
 from bs4 import BeautifulSoup
 from langchain.prompts import ChatPromptTemplate
 from langchain_google_genai import ChatGoogleGenerativeAI
 
 
-DEVICE = "cuda" if torch.cuda.is_available() else "cpu"
+# DEVICE = "cuda" if torch.cuda.is_available() else "cpu"
 LANG_CODE_MAP = {
     "hi": "Hindi",
     "mr": "Marathi",
@@ -31,19 +31,19 @@ LANG_CODE_MAP = {
 }
 
 # Load model and tokenizer once
-MODEL_NAME = "ai4bharat/indictrans2-en-indic-1B"  # "google/mt5-small"
-HF_TOKEN = os.getenv("HF_API_TOKEN")
-tokenizer = AutoTokenizer.from_pretrained(
-    MODEL_NAME, use_auth_token=HF_TOKEN, trust_remote_code=True
-)
-model = AutoModelForSeq2SeqLM.from_pretrained(
-    MODEL_NAME,
-    use_auth_token=HF_TOKEN,
-    trust_remote_code=True,
-    torch_dtype=torch.float16,  # performance might slightly vary for bfloat16
-    attn_implementation="flash_attention_2",
-).to(DEVICE)
-ip = IndicProcessor(inference=True)
+# MODEL_NAME = "ai4bharat/indictrans2-en-indic-1B"  # "google/mt5-small"
+# HF_TOKEN = os.getenv("HF_API_TOKEN")
+# # tokenizer = AutoTokenizer.from_pretrained(
+#     MODEL_NAME, use_auth_token=HF_TOKEN, trust_remote_code=True
+# )
+# model = AutoModelForSeq2SeqLM.from_pretrained(
+#     MODEL_NAME,
+#     use_auth_token=HF_TOKEN,
+#     trust_remote_code=True,
+#     torch_dtype=torch.float16,  # performance might slightly vary for bfloat16
+#     attn_implementation="flash_attention_2",
+# ).to(DEVICE)
+# ip = IndicProcessor(inference=True)
 router = APIRouter(prefix="/documents", tags=["documents"])
 
 SYSTEM_PROMPT  = """
@@ -109,7 +109,7 @@ translation_prompt = ChatPromptTemplate.from_messages(
 )
 # Initialize Gemini model
 translator = ChatGoogleGenerativeAI(
-    model="gemini-1.5-flash", temperature=0, google_api_key=os.getenv("GOOGLE_API_KEY")
+    model="gemini-2.5-flash", temperature=0, google_api_key=os.getenv("GOOGLE_API_KEY")
 )
 
 # Enforce structured response
