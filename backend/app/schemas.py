@@ -1,20 +1,34 @@
-from pydantic import BaseModel
-from typing import List, Optional
+from pydantic import BaseModel, Field
+from typing import List
 from datetime import datetime
+
+# ================= USER =================
+
 class UserCreate(BaseModel):
     username: str
+    email: str
+    password: str = Field(..., min_length=8, max_length=128)
+
+
+class UserLogin(BaseModel):   # ✅ REQUIRED for login
+    email: str
     password: str
-    email:str
+
 
 class UserOut(BaseModel):
     id: int
     email: str
+
     class Config:
-        orm_mode = True
+        from_attributes = True   # ✅ FIXED (Pydantic V2)
+
+
+# ================= DOCUMENT =================
 
 class DocumentCreate(BaseModel):
     title: str
     content: str
+
 
 class DocumentOut(BaseModel):
     id: int
@@ -25,25 +39,26 @@ class DocumentOut(BaseModel):
     updated_at: datetime
 
     class Config:
-        orm_mode = True
+        from_attributes = True   # ✅ FIXED
+
+
+# ================= TRANSLATION =================
 
 class TranslateRequest(BaseModel):
     text: str
-    target: str  # target language code, e.g., "hi", "ta", "en","kannada"
+    target: str  # e.g., "hi", "ta", "en"
+
 
 class TranslateResponse(BaseModel):
     translated_text: str
+
 
 class Block(BaseModel):
     tag: str
     source_text: str
     translated_text: str
 
+
 class TranslationSchema(BaseModel):
     blocks: List[Block]
     target_lang: str
-
-# class TranslationSchema(BaseModel):
-#     source_text: str
-#     translated_text: str
-#     target_lang: str

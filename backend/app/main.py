@@ -1,22 +1,27 @@
-from fastapi import FastAPI
-from app.routers import auth, documents
-from app.database import Base, engine
+from fastapi import FastAPI, Depends, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
+from pydantic import BaseModel
+from sqlalchemy.orm import Session
 from dotenv import load_dotenv
-load_dotenv()  # load variables from .env
-# Create tables
-Base.metadata.create_all(bind=engine)
 
-# Allow frontend origin
-origins = [
-    "http://localhost:5173",  # Vite dev server
-    "http://127.0.0.1:5173",
-]
+from app.routers import auth, documents
+from app.database import Base, engine, get_db
+from app import models
+from app.auth import hash_password
+
+load_dotenv()
+
+# ✅ CREATE APP FIRST
 app = FastAPI(title="MiniWord Backend")
 
-# Routers
-app.include_router(auth.router)
-app.include_router(documents.router)
+# ✅ Create tables
+Base.metadata.create_all(bind=engine)
+
+# ✅ CORS
+origins = [
+    "http://localhost:5173",
+    "http://127.0.0.1:5173",
+]
 
 app.add_middleware(
     CORSMiddleware,
@@ -25,3 +30,37 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+# ✅ Routers
+app.include_router(auth.router, prefix="/auth", tags=["auth"])
+app.include_router(documents.router, prefix="/documents", tags=["documents"])
+
+# ✅ Home
+@app.get("/")
+def home():
+    return {"message": "MiniWord Backend is running 🚀"}
+
+# ================= REGISTER =================
+
+class RegisterRequest(BaseModel):
+    username: str
+    password: str
+
+@app.post("/auth/register")
+def register(data: RegisterRequest, db: Session = Depends(get_db)):
+
+    existing_user = db.query(models.User).filter(models.User.email == data.username).first()
+    if existing_user:
+        raise HTTPException(status_code=400, detail="User already exists")
+
+    new_user = models.User(
+        email=data.username,
+        username=data.username,
+        hashed_password=hash_password(data.password)
+    )
+
+    db.add(new_user)
+    db.commit()
+    db.refresh(new_user)
+
+    return {"message": "User registered successfully"}
